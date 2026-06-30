@@ -2,41 +2,364 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>나의 첫 웹사이트</title>
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>오늘 뭐 먹지?</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            flex-direction: column;
+            padding: 20px;
             font-family: Arial, sans-serif;
-            background: #f2f5f9;
+            background: linear-gradient(
+                135deg,
+                #fff5e6,
+                #ffe4d6
+            );
+            color: #252525;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            padding: 32px 24px;
+            border-radius: 24px;
+            background-color: white;
+            box-shadow: 0 12px 35px
+                rgba(0, 0, 0, 0.12);
+            text-align: center;
         }
 
         h1 {
-            margin-bottom: 10px;
+            margin: 0 0 10px;
+            font-size: 34px;
+        }
+
+        .description {
+            margin: 0 0 28px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
         button {
-            padding: 12px 24px;
+            width: 100%;
+            padding: 16px;
             border: none;
-            border-radius: 10px;
+            border-radius: 14px;
             font-size: 18px;
+            font-weight: bold;
             cursor: pointer;
+            transition:
+                transform 0.15s,
+                opacity 0.15s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .category-button {
+            background-color: #ff8a5c;
+            color: white;
+        }
+
+        .result-box {
+            display: none;
+        }
+
+        .selected-category {
+            margin-bottom: 12px;
+            color: #777;
+            font-size: 17px;
+        }
+
+        .menu-result {
+            min-height: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 18px 0 26px;
+            padding: 18px;
+            border-radius: 16px;
+            background-color: #fff3ec;
+            color: #e55421;
+            font-size: 30px;
+            font-weight: bold;
+            word-break: keep-all;
+        }
+
+        .recommend-button {
+            margin-bottom: 12px;
+            background-color: #ff7043;
+            color: white;
+        }
+
+        .back-button {
+            background-color: #eeeeee;
+            color: #333;
+        }
+
+        .footer {
+            margin-top: 24px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 28px 18px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .menu-result {
+                font-size: 26px;
+            }
         }
     </style>
 </head>
 
 <body>
-    <h1>나의 첫 웹사이트</h1>
-    <p>GitHub Pages로 만든 웹사이트입니다.</p>
+    <main class="container">
 
-    <button onclick="alert('버튼을 눌렀습니다!')">
-        눌러보기
-    </button>
+        <section id="categoryScreen">
+            <h1>오늘 뭐 먹지?</h1>
+
+            <p class="description">
+                먹고 싶은 음식 종류를 선택하면<br>
+                메뉴를 하나 추천해 드립니다.
+            </p>
+
+            <div class="category-list">
+                <button
+                    class="category-button"
+                    onclick="selectCategory('한식')"
+                >
+                    한식
+                </button>
+
+                <button
+                    class="category-button"
+                    onclick="selectCategory('중식')"
+                >
+                    중식
+                </button>
+
+                <button
+                    class="category-button"
+                    onclick="selectCategory('일식')"
+                >
+                    일식
+                </button>
+
+                <button
+                    class="category-button"
+                    onclick="selectCategory('양식')"
+                >
+                    양식
+                </button>
+
+                <button
+                    class="category-button"
+                    onclick="selectCategory('분식')"
+                >
+                    분식
+                </button>
+            </div>
+        </section>
+
+        <section
+            id="resultScreen"
+            class="result-box"
+        >
+            <h1>오늘의 추천 메뉴</h1>
+
+            <p
+                id="selectedCategory"
+                class="selected-category"
+            ></p>
+
+            <div
+                id="menuResult"
+                class="menu-result"
+            >
+                메뉴를 추천 중입니다.
+            </div>
+
+            <button
+                class="recommend-button"
+                onclick="recommendMenu()"
+            >
+                다시 추천받기
+            </button>
+
+            <button
+                class="back-button"
+                onclick="goBack()"
+            >
+                다른 종류 선택하기
+            </button>
+        </section>
+
+        <div class="footer">
+            오늘의 메뉴를 랜덤으로 추천합니다.
+        </div>
+    </main>
+
+    <script>
+        const menus = {
+            한식: [
+                "김치찌개",
+                "된장찌개",
+                "제육볶음",
+                "비빔밥",
+                "불고기",
+                "삼겹살",
+                "닭볶음탕",
+                "순두부찌개",
+                "갈비탕",
+                "김치볶음밥"
+            ],
+
+            중식: [
+                "짜장면",
+                "짬뽕",
+                "탕수육",
+                "마파두부",
+                "볶음밥",
+                "유린기",
+                "양장피",
+                "깐풍기",
+                "고추잡채",
+                "마라탕"
+            ],
+
+            일식: [
+                "초밥",
+                "돈가스",
+                "라멘",
+                "우동",
+                "소바",
+                "규동",
+                "가츠동",
+                "오므라이스",
+                "카레라이스",
+                "회덮밥"
+            ],
+
+            양식: [
+                "파스타",
+                "피자",
+                "스테이크",
+                "햄버거",
+                "리조또",
+                "샌드위치",
+                "감바스",
+                "라자냐",
+                "치킨 스테이크",
+                "크림수프"
+            ],
+
+            분식: [
+                "떡볶이",
+                "순대",
+                "김밥",
+                "라면",
+                "튀김",
+                "쫄면",
+                "라볶이",
+                "어묵",
+                "참치김밥",
+                "치즈떡볶이"
+            ]
+        };
+
+        let currentCategory = "";
+        let previousMenu = "";
+
+        function selectCategory(category) {
+            currentCategory = category;
+            previousMenu = "";
+
+            document
+                .getElementById("categoryScreen")
+                .style.display = "none";
+
+            document
+                .getElementById("resultScreen")
+                .style.display = "block";
+
+            document
+                .getElementById("selectedCategory")
+                .textContent =
+                    `${category} 중에서 추천할게요.`;
+
+            recommendMenu();
+        }
+
+        function recommendMenu() {
+            const categoryMenus =
+                menus[currentCategory];
+
+            let randomMenu;
+
+            do {
+                const randomIndex = Math.floor(
+                    Math.random() *
+                    categoryMenus.length
+                );
+
+                randomMenu =
+                    categoryMenus[randomIndex];
+            } while (
+                randomMenu === previousMenu &&
+                categoryMenus.length > 1
+            );
+
+            previousMenu = randomMenu;
+
+            document
+                .getElementById("menuResult")
+                .textContent = randomMenu;
+        }
+
+        function goBack() {
+            currentCategory = "";
+            previousMenu = "";
+
+            document
+                .getElementById("resultScreen")
+                .style.display = "none";
+
+            document
+                .getElementById("categoryScreen")
+                .style.display = "block";
+        }
+    </script>
 </body>
 </html>
