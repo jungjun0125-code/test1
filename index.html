@@ -2,424 +2,708 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>오늘의 운세</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>노란 공 받아치기</title>
 
   <style>
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
       margin: 0;
-      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, "Noto Sans KR", sans-serif;
+      background: #eaf5ff;
     }
 
     body {
-      min-height: 100vh;
-      font-family: "Pretendard", "Noto Sans KR", Arial, sans-serif;
-      background:
-        radial-gradient(circle at top left, rgba(255, 213, 227, 0.9), transparent 35%),
-        radial-gradient(circle at bottom right, rgba(204, 222, 255, 0.9), transparent 35%),
-        linear-gradient(135deg, #fff7fb, #f5f7ff);
-      color: #2f2f3a;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 24px;
     }
 
-    .container {
-      width: min(920px, 100%);
-      text-align: center;
-    }
-
-    .title {
-      font-size: clamp(34px, 6vw, 58px);
-      color: #523c72;
-      margin-bottom: 12px;
-      letter-spacing: -2px;
-    }
-
-    .subtitle {
-      font-size: 18px;
-      color: #756b83;
-      margin-bottom: 36px;
-      line-height: 1.6;
-    }
-
-    .fortune-buttons {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      margin-bottom: 28px;
-    }
-
-    .fortune-card {
-      border: none;
-      border-radius: 24px;
-      padding: 32px 18px;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.86);
-      box-shadow: 0 12px 30px rgba(77, 57, 110, 0.12);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      color: #433653;
-    }
-
-    .fortune-card:hover {
-      transform: translateY(-7px);
-      box-shadow: 0 18px 38px rgba(77, 57, 110, 0.2);
-    }
-
-    .fortune-card:active {
-      transform: scale(0.98);
-    }
-
-    .icon {
-      display: block;
-      font-size: 48px;
-      margin-bottom: 13px;
-    }
-
-    .card-title {
-      display: block;
-      font-size: 24px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .card-description {
-      display: block;
-      font-size: 14px;
-      color: #81778d;
-    }
-
-    .result-box {
-      min-height: 210px;
-      background: rgba(255, 255, 255, 0.93);
-      border-radius: 28px;
-      padding: 34px 28px;
-      box-shadow: 0 15px 35px rgba(77, 57, 110, 0.13);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+    .game-shell {
+      width: min(100vw, 520px);
+      height: 100vh;
       position: relative;
+      background: linear-gradient(#bde4ff, #f4fbff 72%);
       overflow: hidden;
     }
 
-    .result-box::before {
-      content: "✦";
-      position: absolute;
-      top: 14px;
-      left: 20px;
-      font-size: 30px;
-      color: #e0c9ff;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
     }
 
-    .result-box::after {
-      content: "✦";
+    .top-ui {
       position: absolute;
-      bottom: 14px;
-      right: 20px;
-      font-size: 30px;
-      color: #ffd0df;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 3;
+      pointer-events: none;
     }
 
-    .result-category {
-      font-size: 20px;
+    .score-box,
+    .status-box {
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid rgba(31, 73, 125, 0.16);
+      border-radius: 14px;
+      padding: 8px 12px;
       font-weight: 800;
-      color: #8a5aac;
-      margin-bottom: 18px;
+      color: #17385f;
+      box-shadow: 0 5px 15px rgba(31, 73, 125, 0.12);
     }
 
-    .result-text {
-      max-width: 700px;
-      font-size: clamp(19px, 3vw, 26px);
-      line-height: 1.7;
-      font-weight: 700;
-      color: #3d3346;
-      word-break: keep-all;
+    .controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 18px;
+      z-index: 4;
+      display: flex;
+      justify-content: center;
+      gap: 26px;
+    }
+
+    .control-button {
+      width: 92px;
+      height: 64px;
+      border: none;
+      border-radius: 18px;
+      font-size: 34px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.94);
+      color: #204b7d;
+      box-shadow: 0 7px 18px rgba(33, 72, 119, 0.22);
+      cursor: pointer;
+      border: 2px solid rgba(32, 75, 125, 0.14);
+    }
+
+    .control-button:active,
+    .control-button.active {
+      transform: translateY(3px) scale(0.97);
+      background: #d8ebff;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      background: rgba(16, 29, 45, 0.48);
+      padding: 24px;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .panel {
+      width: min(90%, 340px);
+      background: white;
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+    }
+
+    .panel h1 {
+      margin: 0 0 12px;
+      color: #d83232;
+      font-size: 34px;
+    }
+
+    .panel p {
+      margin: 0 0 20px;
+      color: #526174;
+      line-height: 1.6;
+    }
+
+    .restart-button {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      background: #2563eb;
+      color: white;
+      font-weight: 900;
+      font-size: 17px;
+      cursor: pointer;
     }
 
     .guide {
-      font-size: 17px;
-      color: #8a8293;
-      line-height: 1.7;
-    }
-
-    .again-button {
-      display: none;
-      margin-top: 24px;
-      padding: 12px 24px;
-      border: none;
-      border-radius: 999px;
-      background: #6e4e91;
-      color: white;
-      font-size: 16px;
+      position: absolute;
+      left: 50%;
+      bottom: 96px;
+      transform: translateX(-50%);
+      color: rgba(24, 62, 103, 0.72);
+      font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-
-    .again-button:hover {
-      background: #573c76;
-      transform: translateY(-2px);
-    }
-
-    .fade {
-      animation: fadeIn 0.5s ease;
-    }
-
-    footer {
-      margin-top: 28px;
-      color: #91889d;
-      font-size: 14px;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @media (max-width: 720px) {
-      body {
-        align-items: flex-start;
-        padding: 12px;
-      }
-
-      .container {
-        width: 100%;
-      }
-
-      .title {
-        font-size: 34px;
-        margin-bottom: 4px;
-        letter-spacing: -1px;
-      }
-
-      .subtitle {
-        font-size: 14px;
-        line-height: 1.4;
-        margin-bottom: 14px;
-      }
-
-      .fortune-buttons {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-        margin-bottom: 14px;
-      }
-
-      .fortune-card {
-        padding: 14px 8px;
-        border-radius: 18px;
-      }
-
-      .fortune-card:nth-child(3) {
-        grid-column: 1 / 3;
-        width: calc(50% - 5px);
-        justify-self: center;
-      }
-
-      .icon {
-        font-size: 32px;
-        margin-bottom: 5px;
-      }
-
-      .card-title {
-        font-size: 18px;
-        margin-bottom: 3px;
-      }
-
-      .card-description {
-        font-size: 11px;
-      }
-
-      .result-box {
-        min-height: 150px;
-        border-radius: 20px;
-        padding: 20px 16px;
-      }
-
-      .result-category {
-        font-size: 17px;
-        margin-bottom: 10px;
-      }
-
-      .result-text {
-        font-size: 17px;
-        line-height: 1.5;
-      }
-
-      .guide {
-        font-size: 14px;
-        line-height: 1.5;
-      }
-
-      .again-button {
-        margin-top: 14px;
-        padding: 9px 18px;
-        font-size: 14px;
-      }
-
-      footer {
-        margin-top: 12px;
-        font-size: 11px;
-      }
+      z-index: 3;
+      white-space: nowrap;
+      pointer-events: none;
     }
   </style>
 </head>
 
 <body>
-  <main class="container">
-    <h1 class="title">🔮 오늘의 운세</h1>
-    <p class="subtitle">
-      궁금한 운세를 하나 선택해 보세요.<br />
-      오늘 하루를 위한 메시지가 무작위로 나타납니다.
-    </p>
+  <main class="game-shell">
+    <canvas id="gameCanvas"></canvas>
 
-    <section class="fortune-buttons">
-      <button class="fortune-card" onclick="showFortune('overall')">
-        <span class="icon">🌟</span>
-        <span class="card-title">총운</span>
-        <span class="card-description">오늘 하루의 전체적인 흐름</span>
-      </button>
+    <div class="top-ui">
+      <div class="score-box">점수: <span id="score">0</span></div>
+      <div class="status-box">속도 단계: <span id="speedLevel">1</span></div>
+    </div>
 
-      <button class="fortune-card" onclick="showFortune('money')">
-        <span class="icon">💰</span>
-        <span class="card-title">재물운</span>
-        <span class="card-description">수입, 지출, 투자와 금전 흐름</span>
-      </button>
+    <div class="guide">화살표를 누르면 발이 움직이며 좌우로 이동합니다</div>
 
-      <button class="fortune-card" onclick="showFortune('health')">
-        <span class="icon">🍀</span>
-        <span class="card-title">건강운</span>
-        <span class="card-description">오늘의 컨디션과 건강 관리</span>
-      </button>
-    </section>
+    <div class="controls">
+      <button id="leftButton" class="control-button" aria-label="왼쪽">⬅</button>
+      <button id="rightButton" class="control-button" aria-label="오른쪽">➡</button>
+    </div>
 
-    <section class="result-box">
-      <div id="resultContent">
-        <p class="guide">
-          위의 세 가지 운세 중 하나를 눌러<br />
-          오늘의 운세를 확인하세요.
+    <div id="gameOverOverlay" class="overlay">
+      <div class="panel">
+        <h1>실패!</h1>
+        <p>
+          공이 빨간 선 아래로 떨어졌습니다.<br />
+          최종 점수: <strong id="finalScore">0</strong>
         </p>
+        <button id="restartButton" class="restart-button">다시 시작</button>
       </div>
-
-      <button id="againButton" class="again-button" onclick="showAgain()">
-        같은 운세 다시 보기
-      </button>
-    </section>
-
-    <footer>오늘의 운세는 재미로 가볍게 즐겨 주세요.</footer>
+    </div>
   </main>
 
   <script>
-    const fortunes = {
-      overall: [
-        "오늘은 작은 선택이 좋은 결과로 이어질 수 있는 날입니다. 망설이기보다 한 걸음 먼저 움직여 보세요.",
-        "평소보다 집중력이 좋아지는 날입니다. 미뤄 두었던 일을 시작하면 예상보다 빠르게 마칠 수 있습니다.",
-        "뜻밖의 연락이나 반가운 소식이 찾아올 수 있습니다. 주변 사람들의 이야기에 귀를 기울여 보세요.",
-        "서두르기보다 차분하게 상황을 살피는 것이 좋습니다. 천천히 움직일수록 실수를 줄일 수 있습니다.",
-        "새로운 아이디어가 떠오르기 쉬운 날입니다. 생각난 내용은 바로 메모해 두는 것이 좋습니다.",
-        "오늘은 자신감을 가지고 행동할수록 좋은 흐름을 만들 수 있습니다. 스스로를 믿어 보세요.",
-        "예상하지 못한 변수가 생길 수 있지만 침착하게 대응하면 오히려 좋은 기회가 될 수 있습니다.",
-        "주변 사람에게 먼저 따뜻한 말을 건네 보세요. 좋은 분위기가 다시 나에게 돌아올 수 있습니다.",
-        "하루의 계획을 간단하게 정리하면 만족스러운 결과를 얻을 수 있습니다. 우선순위를 정해 보세요.",
-        "지금까지 노력한 일이 조금씩 결실을 보이기 시작합니다. 끝까지 꾸준한 태도를 유지하세요.",
-        "오늘은 평소와 다른 길이나 방법을 선택해 보는 것도 좋습니다. 새로운 발견이 기다리고 있습니다.",
-        "작은 실수에 너무 신경 쓰지 마세요. 전체적인 흐름은 나쁘지 않으며 충분히 다시 바로잡을 수 있습니다.",
-        "기분 좋은 우연이 생길 수 있는 날입니다. 긍정적인 마음으로 하루를 시작해 보세요.",
-        "혼자 해결하려 하지 말고 필요할 때 도움을 요청하세요. 협력 속에서 좋은 답을 찾을 수 있습니다.",
-        "오늘은 정리와 마무리에 좋은 날입니다. 주변을 정돈하면 마음도 한결 가벼워질 수 있습니다."
-      ],
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
 
-      money: [
-        "오늘은 충동구매를 줄이는 것이 좋습니다. 구매 전 한 번 더 생각하면 만족스러운 소비가 가능합니다.",
-        "작은 절약이 큰 차이를 만드는 날입니다. 필요하지 않은 지출을 하나만 줄여 보세요.",
-        "예상하지 못한 할인이나 혜택을 발견할 수 있습니다. 결제 전에 조건을 꼼꼼히 확인하세요.",
-        "금전적으로 무리한 선택보다는 안정적인 판단이 유리한 날입니다. 급한 투자는 피하는 것이 좋습니다.",
-        "잊고 있던 돈이나 포인트, 환급받을 금액이 있는지 확인해 보면 좋은 결과가 있을 수 있습니다.",
-        "오늘은 돈을 쓰는 것보다 관리하는 데 집중해 보세요. 지출 내역을 정리하면 도움이 됩니다.",
-        "주변 사람의 투자 이야기만 믿고 결정하지 마세요. 충분한 확인과 자신의 판단이 필요합니다.",
-        "소소한 수입이나 예상 밖의 이득이 생길 수 있습니다. 다만 바로 모두 사용하지 않는 것이 좋습니다.",
-        "필요한 물건과 원하는 물건을 구분하면 재물운을 더욱 안정적으로 유지할 수 있습니다.",
-        "오늘은 장기적인 계획을 세우기에 좋은 날입니다. 저축 목표를 구체적으로 정해 보세요.",
-        "금전 거래나 빌려주는 일은 신중해야 합니다. 약속과 조건을 분명하게 정리하세요.",
-        "작은 소비라도 반복되면 큰 금액이 될 수 있습니다. 자동결제 내역을 한 번 확인해 보세요.",
-        "오늘의 재물운은 무난한 편입니다. 욕심을 내기보다 현재 가진 것을 지키는 데 집중하세요.",
-        "가격만 보지 말고 품질과 활용도를 함께 생각하면 후회 없는 소비를 할 수 있습니다.",
-        "계획에 없던 지출이 생길 수 있으니 약간의 여유 자금을 남겨 두는 것이 좋습니다."
-      ],
+    const scoreElement = document.getElementById("score");
+    const directionText = document.getElementById("directionText");
+    const speedLevelElement = document.getElementById("speedLevel");
+    const overlay = document.getElementById("gameOverOverlay");
+    const finalScoreElement = document.getElementById("finalScore");
 
-      health: [
-        "오늘은 몸이 보내는 작은 신호에 귀를 기울여야 합니다. 피곤하다면 잠시 쉬어 가세요.",
-        "가벼운 스트레칭만으로도 몸과 마음이 한결 편안해질 수 있습니다. 틈틈이 몸을 움직여 보세요.",
-        "수분이 부족해지기 쉬운 날입니다. 커피나 음료보다 물을 조금 더 자주 마셔 보세요.",
-        "오랫동안 같은 자세로 있지 않는 것이 좋습니다. 한 시간마다 자리에서 일어나 움직여 주세요.",
-        "오늘은 충분한 수면이 가장 좋은 건강 관리입니다. 평소보다 조금 일찍 잠자리에 들어 보세요.",
-        "과식이나 야식은 피하는 것이 좋습니다. 속이 편안한 음식을 적당히 먹어 보세요.",
-        "몸의 컨디션은 무난하지만 피로가 쌓일 수 있습니다. 일정 사이에 짧은 휴식을 넣어 주세요.",
-        "눈의 피로가 생기기 쉬운 날입니다. 화면을 오래 본다면 잠시 먼 곳을 바라보세요.",
-        "가벼운 산책이 기분 전환에 큰 도움이 될 수 있습니다. 햇빛을 받으며 천천히 걸어 보세요.",
-        "무리한 운동보다 자신의 컨디션에 맞는 활동이 좋습니다. 몸을 과하게 몰아붙이지 마세요.",
-        "오늘은 규칙적인 식사가 중요합니다. 끼니를 거르지 말고 균형 있게 챙겨 드세요.",
-        "스트레스가 몸의 긴장으로 이어질 수 있습니다. 깊게 숨을 쉬며 마음을 천천히 가라앉혀 보세요.",
-        "평소보다 몸이 가볍게 느껴질 수 있습니다. 좋은 컨디션을 유지하도록 생활 리듬을 지켜 주세요.",
-        "목과 어깨가 뻐근해지기 쉬운 날입니다. 간단한 목 돌리기와 어깨 스트레칭을 해 보세요.",
-        "건강에 대한 작은 습관을 시작하기 좋은 날입니다. 오늘부터 실천할 수 있는 목표 하나를 정해 보세요."
-      ]
+    const leftButton = document.getElementById("leftButton");
+    const rightButton = document.getElementById("rightButton");
+    const restartButton = document.getElementById("restartButton");
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let running = true;
+    let score = 0;
+    let lastTime = 0;
+
+    const player = {
+      x: 0,
+      y: 0,
+      width: 96,
+      height: 104,
+      speed: 280,
+      moveDirection: 0,
+      walkPhase: 0,
+      armPose: 0,
+      armPoseTimer: 0
     };
 
-    const categoryNames = {
-      overall: "🌟 오늘의 총운",
-      money: "💰 오늘의 재물운",
-      health: "🍀 오늘의 건강운"
+    const ball = {
+      x: 0,
+      y: 0,
+      radius: 10,
+      vx: 85,
+      vy: 120
     };
 
-    let selectedCategory = "";
-    let previousIndexes = {
-      overall: -1,
-      money: -1,
-      health: -1
-    };
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      dpr = window.devicePixelRatio || 1;
 
-    function showFortune(category) {
-      selectedCategory = category;
+      width = rect.width;
+      height = rect.height;
 
-      const list = fortunes[category];
-      let randomIndex;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
 
-      do {
-        randomIndex = Math.floor(Math.random() * list.length);
-      } while (randomIndex === previousIndexes[category] && list.length > 1);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      previousIndexes[category] = randomIndex;
-
-      const resultContent = document.getElementById("resultContent");
-      const againButton = document.getElementById("againButton");
-
-      resultContent.classList.remove("fade");
-      void resultContent.offsetWidth;
-
-      resultContent.innerHTML = `
-        <p class="result-category">${categoryNames[category]}</p>
-        <p class="result-text">${list[randomIndex]}</p>
-      `;
-
-      resultContent.classList.add("fade");
-      againButton.style.display = "inline-block";
+      player.x = width / 2;
+      player.y = height - 170;
     }
 
-    function showAgain() {
-      if (selectedCategory) {
-        showFortune(selectedCategory);
+    function resetBall() {
+      ball.x = width * 0.35;
+      ball.y = 120;
+      ball.vx = 75 + Math.random() * 35;
+      ball.vy = 105 + Math.random() * 35;
+
+      if (Math.random() < 0.5) {
+        ball.vx *= -1;
       }
     }
+
+    function resetGame() {
+      score = 0;
+      running = true;
+      overlay.classList.remove("show");
+      scoreElement.textContent = score;
+      speedLevelElement.textContent = 1;
+      player.moveDirection = 0;
+      player.walkPhase = 0;
+      player.armPose = Math.floor(Math.random() * 6);
+      player.armPoseTimer = 0;
+      updateDirectionUI();
+      resetBall();
+      lastTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function updateDirectionUI() {
+      if (directionText) {
+        directionText.textContent =
+          player.moveDirection < 0 ? "왼쪽" :
+          player.moveDirection > 0 ? "오른쪽" : "대기";
+      }
+
+      leftButton.classList.toggle("active", player.moveDirection < 0);
+      rightButton.classList.toggle("active", player.moveDirection > 0);
+    }
+
+    function setMoveDirection(direction) {
+      if (!running) return;
+      player.moveDirection = direction;
+      updateDirectionUI();
+    }
+
+    function stopMoving(direction) {
+      if (player.moveDirection === direction) {
+        player.moveDirection = 0;
+        updateDirectionUI();
+      }
+    }
+
+    function getRedLineY() {
+      return player.y + player.height / 2 + 18;
+    }
+
+    function circleIntersectsRect(cx, cy, radius, rectX, rectY, rectWidth, rectHeight) {
+      const closestX = Math.max(rectX, Math.min(cx, rectX + rectWidth));
+      const closestY = Math.max(rectY, Math.min(cy, rectY + rectHeight));
+      const dx = cx - closestX;
+      const dy = cy - closestY;
+      return dx * dx + dy * dy <= radius * radius;
+    }
+
+    function update(deltaTime) {
+      player.x += player.moveDirection * player.speed * deltaTime;
+
+      if (player.moveDirection !== 0) {
+        player.walkPhase += deltaTime * 11;
+      } else {
+        player.walkPhase += deltaTime * 2.2;
+      }
+
+      player.armPoseTimer += deltaTime;
+
+      if (player.armPoseTimer >= 2.2) {
+        let nextPose = Math.floor(Math.random() * 6);
+
+        if (nextPose === player.armPose) {
+          nextPose = (nextPose + 1) % 6;
+        }
+
+        player.armPose = nextPose;
+        player.armPoseTimer = 0;
+      }
+
+      const halfWidth = player.width / 2;
+      player.x = Math.max(halfWidth + 8, Math.min(width - halfWidth - 8, player.x));
+
+      ball.x += ball.vx * deltaTime;
+      ball.y += ball.vy * deltaTime;
+
+      if (ball.x - ball.radius <= 0) {
+        ball.x = ball.radius;
+        ball.vx = Math.abs(ball.vx);
+      }
+
+      if (ball.x + ball.radius >= width) {
+        ball.x = width - ball.radius;
+        ball.vx = -Math.abs(ball.vx);
+      }
+
+      if (ball.y - ball.radius <= 0) {
+        ball.y = ball.radius;
+        ball.vy = Math.abs(ball.vy);
+      }
+
+      const rectX = player.x - player.width / 2;
+      const rectY = player.y - player.height / 2;
+
+      const hitPlayerBox = circleIntersectsRect(
+        ball.x,
+        ball.y,
+        ball.radius,
+        rectX,
+        rectY,
+        player.width,
+        player.height
+      );
+
+      if (hitPlayerBox && ball.vy > 0) {
+        const hitOffset = (ball.x - player.x) / (player.width / 2);
+
+        /*
+          점수가 오를수록 공 속도가 조금씩 증가합니다.
+          speedIncreasePerPoint 값을 바꾸면 난이도 상승 속도를 조절할 수 있습니다.
+        */
+        const speedIncreasePerPoint = 12;
+        const targetVerticalSpeed = 145 + score * speedIncreasePerPoint;
+
+        ball.vy = -Math.max(targetVerticalSpeed, Math.abs(ball.vy) * 1.025);
+        ball.vx += hitOffset * 85 + player.moveDirection * 30;
+
+        const maxHorizontalSpeed = 170 + score * 8;
+        ball.vx = Math.max(-maxHorizontalSpeed, Math.min(maxHorizontalSpeed, ball.vx));
+
+        ball.y = rectY - ball.radius - 2;
+
+        score += 1;
+        scoreElement.textContent = score;
+        speedLevelElement.textContent = Math.floor(score / 3) + 1;
+
+        let nextPose = Math.floor(Math.random() * 6);
+        if (nextPose === player.armPose) {
+          nextPose = (nextPose + 1) % 6;
+        }
+        player.armPose = nextPose;
+        player.armPoseTimer = 0;
+      }
+
+      const redLineY = getRedLineY();
+
+      if (ball.y - ball.radius > redLineY) {
+        gameOver();
+      }
+    }
+
+    function gameOver() {
+      running = false;
+      finalScoreElement.textContent = score;
+      overlay.classList.add("show");
+    }
+
+    function drawBackground() {
+      ctx.clearRect(0, 0, width, height);
+
+      const groundY = height - 105;
+
+      ctx.fillStyle = "#d7f0c8";
+      ctx.fillRect(0, groundY, width, height - groundY);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.6)";
+      ctx.lineWidth = 2;
+
+      for (let y = 100; y < groundY; y += 80) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawRedLine() {
+      const y = getRedLineY();
+
+      ctx.strokeStyle = "#ef2f2f";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(16, y);
+      ctx.lineTo(width - 16, y);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ef2f2f";
+      ctx.font = "bold 13px Arial";
+      ctx.textAlign = "left";
+      ctx.fillText("실패선", 22, y - 10);
+    }
+
+    function drawPlayer() {
+      const x = player.x;
+      const y = player.y;
+      const left = x - player.width / 2;
+      const top = y - player.height / 2;
+
+      const moving = player.moveDirection !== 0;
+      const step = moving ? Math.sin(player.walkPhase) : 0;
+      const sway = moving
+        ? Math.sin(player.walkPhase * 2) * 1.5
+        : Math.sin(player.walkPhase * 0.7) * 0.5;
+
+      const bodyY = y + sway;
+
+      // 실제 충돌 영역
+      ctx.save();
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = "rgba(20, 38, 58, 0.28)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(left, top, player.width, player.height);
+      ctx.restore();
+
+      // 그림자
+      ctx.fillStyle = "rgba(24, 31, 40, 0.13)";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 50, 29, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 다리
+      const leftKneeX = x - 9 + step * 5;
+      const rightKneeX = x + 9 - step * 5;
+      const leftFootX = x - 14 + step * 10;
+      const rightFootX = x + 14 - step * 10;
+      const leftFootY = bodyY + 49 + Math.max(0, -step) * 3;
+      const rightFootY = bodyY + 49 + Math.max(0, step) * 3;
+
+      ctx.strokeStyle = "#eeeeeb";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.beginPath();
+      ctx.moveTo(x - 7, bodyY + 16);
+      ctx.lineTo(leftKneeX, bodyY + 32);
+      ctx.lineTo(leftFootX, leftFootY);
+
+      ctx.moveTo(x + 7, bodyY + 16);
+      ctx.lineTo(rightKneeX, bodyY + 32);
+      ctx.lineTo(rightFootX, rightFootY);
+      ctx.stroke();
+
+      // 발
+      ctx.fillStyle = "#f5f5f2";
+      ctx.strokeStyle = "#c7cac7";
+      ctx.lineWidth = 1.4;
+
+      ctx.beginPath();
+      ctx.ellipse(leftFootX - 2, leftFootY + 3, 11, 4.8, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(rightFootX + 2, rightFootY + 3, 11, 4.8, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 무표정 인간형 팔 자세
+      const poses = [
+        {
+          left: [-15, -10, -31, -5, -39, 7],
+          right: [15, -10, 31, -5, 39, 7]
+        },
+        {
+          left: [-15, -9, -31, -24, -28, -38],
+          right: [15, -9, 28, 4, 34, 21]
+        },
+        {
+          left: [-15, -9, -29, 6, -34, 24],
+          right: [15, -9, 32, -20, 29, -34]
+        },
+        {
+          left: [-15, -9, -30, -15, -38, -9],
+          right: [15, -9, 30, -15, 38, -9]
+        },
+        {
+          left: [-15, -9, -24, 5, -19, 20],
+          right: [15, -9, 24, 5, 19, 20]
+        },
+        {
+          left: [-15, -9, -33, 0, -40, 17],
+          right: [15, -9, 33, 0, 40, 17]
+        }
+      ];
+
+      const pose = poses[player.armPose % poses.length];
+
+      function drawArm(points) {
+        ctx.strokeStyle = "#eeeeeb";
+        ctx.lineWidth = 9;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(x + points[0], bodyY + points[1]);
+        ctx.lineTo(x + points[2], bodyY + points[3]);
+        ctx.lineTo(x + points[4], bodyY + points[5]);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f4f4f1";
+        ctx.beginPath();
+        ctx.arc(x + points[4], bodyY + points[5], 4.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawArm(pose.left);
+      drawArm(pose.right);
+
+      // 길쭉한 몸통
+      const torsoGradient = ctx.createLinearGradient(
+        x,
+        bodyY - 27,
+        x,
+        bodyY + 25
+      );
+      torsoGradient.addColorStop(0, "#fafaf7");
+      torsoGradient.addColorStop(1, "#e7e8e5");
+
+      ctx.fillStyle = torsoGradient;
+      ctx.strokeStyle = "#c5c8c5";
+      ctx.lineWidth = 1.7;
+
+      ctx.beginPath();
+      ctx.moveTo(x - 14, bodyY - 23);
+      ctx.quadraticCurveTo(x - 20, bodyY - 2, x - 13, bodyY + 21);
+      ctx.quadraticCurveTo(x, bodyY + 28, x + 13, bodyY + 21);
+      ctx.quadraticCurveTo(x + 20, bodyY - 2, x + 14, bodyY - 23);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 목
+      ctx.fillStyle = "#efefec";
+      ctx.fillRect(x - 5.5, bodyY - 35, 11, 13);
+
+      // 무표정 얼굴 없는 인간형 머리
+      ctx.save();
+      ctx.translate(x, bodyY - 49);
+      ctx.rotate(-0.025 + step * 0.012);
+
+      ctx.fillStyle = "#f7f7f4";
+      ctx.strokeStyle = "#c5c8c5";
+      ctx.lineWidth = 1.7;
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 21, 25, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 아주 작은 무표정 눈
+      ctx.fillStyle = "#303438";
+      ctx.beginPath();
+      ctx.arc(-6.5, -1, 1.8, 0, Math.PI * 2);
+      ctx.arc(6.5, -1, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 짧은 일자 입
+      ctx.strokeStyle = "#5d6268";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-3.5, 8);
+      ctx.lineTo(3.5, 8);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawBall() {
+      ctx.save();
+
+      ctx.shadowColor = "rgba(255, 200, 0, 0.7)";
+      ctx.shadowBlur = 12;
+
+      const gradient = ctx.createRadialGradient(
+        ball.x - 3,
+        ball.y - 4,
+        2,
+        ball.x,
+        ball.y,
+        ball.radius
+      );
+
+      gradient.addColorStop(0, "#fff7a0");
+      gradient.addColorStop(1, "#ffd400");
+
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function draw() {
+      drawBackground();
+      drawRedLine();
+      drawPlayer();
+      drawBall();
+    }
+
+    function gameLoop(timestamp) {
+      if (!running) {
+        draw();
+        return;
+      }
+
+      const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.025);
+      lastTime = timestamp;
+
+      update(deltaTime);
+      draw();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function bindMoveButton(button, direction) {
+      button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        button.setPointerCapture?.(event.pointerId);
+        setMoveDirection(direction);
+      });
+
+      button.addEventListener("pointerup", () => stopMoving(direction));
+      button.addEventListener("pointercancel", () => stopMoving(direction));
+      button.addEventListener("pointerleave", event => {
+        if (event.buttons === 0) stopMoving(direction);
+      });
+    }
+
+    bindMoveButton(leftButton, -1);
+    bindMoveButton(rightButton, 1);
+
+    window.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft") setMoveDirection(-1);
+      if (event.key === "ArrowRight") setMoveDirection(1);
+    });
+
+    window.addEventListener("keyup", event => {
+      if (event.key === "ArrowLeft") stopMoving(-1);
+      if (event.key === "ArrowRight") stopMoving(1);
+    });
+
+    restartButton.addEventListener("click", resetGame);
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      if (running) {
+        player.y = height - 175;
+      }
+      draw();
+    });
+
+    resizeCanvas();
+    resetGame();
   </script>
 </body>
 </html>
