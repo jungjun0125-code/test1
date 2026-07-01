@@ -1,365 +1,354 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 운세</title>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    <title>오늘 뭐 먹지?</title>
+    body {
+      min-height: 100vh;
+      font-family: "Pretendard", "Noto Sans KR", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255, 213, 227, 0.9), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(204, 222, 255, 0.9), transparent 35%),
+        linear-gradient(135deg, #fff7fb, #f5f7ff);
+      color: #2f2f3a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+    .container {
+      width: min(920px, 100%);
+      text-align: center;
+    }
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(
-                135deg,
-                #fff5e6,
-                #ffe4d6
-            );
-            color: #252525;
-        }
+    .title {
+      font-size: clamp(34px, 6vw, 58px);
+      color: #523c72;
+      margin-bottom: 12px;
+      letter-spacing: -2px;
+    }
 
-        .container {
-            width: 100%;
-            max-width: 420px;
-            padding: 32px 24px;
-            border-radius: 24px;
-            background-color: white;
-            box-shadow: 0 12px 35px
-                rgba(0, 0, 0, 0.12);
-            text-align: center;
-        }
+    .subtitle {
+      font-size: 18px;
+      color: #756b83;
+      margin-bottom: 36px;
+      line-height: 1.6;
+    }
 
-        h1 {
-            margin: 0 0 10px;
-            font-size: 34px;
-        }
+    .fortune-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
 
-        .description {
-            margin: 0 0 28px;
-            color: #666;
-            line-height: 1.6;
-        }
+    .fortune-card {
+      border: none;
+      border-radius: 24px;
+      padding: 32px 18px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 12px 30px rgba(77, 57, 110, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      color: #433653;
+    }
 
-        .category-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+    .fortune-card:hover {
+      transform: translateY(-7px);
+      box-shadow: 0 18px 38px rgba(77, 57, 110, 0.2);
+    }
 
-        button {
-            width: 100%;
-            padding: 16px;
-            border: none;
-            border-radius: 14px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition:
-                transform 0.15s,
-                opacity 0.15s;
-        }
+    .fortune-card:active {
+      transform: scale(0.98);
+    }
 
-        button:hover {
-            transform: translateY(-2px);
-            opacity: 0.9;
-        }
+    .icon {
+      display: block;
+      font-size: 48px;
+      margin-bottom: 13px;
+    }
 
-        button:active {
-            transform: scale(0.98);
-        }
+    .card-title {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
 
-        .category-button {
-            background-color: #ff8a5c;
-            color: white;
-        }
+    .card-description {
+      display: block;
+      font-size: 14px;
+      color: #81778d;
+    }
 
-        .result-box {
-            display: none;
-        }
+    .result-box {
+      min-height: 210px;
+      background: rgba(255, 255, 255, 0.93);
+      border-radius: 28px;
+      padding: 34px 28px;
+      box-shadow: 0 15px 35px rgba(77, 57, 110, 0.13);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
 
-        .selected-category {
-            margin-bottom: 12px;
-            color: #777;
-            font-size: 17px;
-        }
+    .result-box::before {
+      content: "✦";
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      font-size: 30px;
+      color: #e0c9ff;
+    }
 
-        .menu-result {
-            min-height: 70px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 18px 0 26px;
-            padding: 18px;
-            border-radius: 16px;
-            background-color: #fff3ec;
-            color: #e55421;
-            font-size: 30px;
-            font-weight: bold;
-            word-break: keep-all;
-        }
+    .result-box::after {
+      content: "✦";
+      position: absolute;
+      bottom: 14px;
+      right: 20px;
+      font-size: 30px;
+      color: #ffd0df;
+    }
 
-        .recommend-button {
-            margin-bottom: 12px;
-            background-color: #ff7043;
-            color: white;
-        }
+    .result-category {
+      font-size: 20px;
+      font-weight: 800;
+      color: #8a5aac;
+      margin-bottom: 18px;
+    }
 
-        .back-button {
-            background-color: #eeeeee;
-            color: #333;
-        }
+    .result-text {
+      max-width: 700px;
+      font-size: clamp(19px, 3vw, 26px);
+      line-height: 1.7;
+      font-weight: 700;
+      color: #3d3346;
+      word-break: keep-all;
+    }
 
-        .footer {
-            margin-top: 24px;
-            color: #999;
-            font-size: 13px;
-        }
+    .guide {
+      font-size: 17px;
+      color: #8a8293;
+      line-height: 1.7;
+    }
 
-        @media (max-width: 480px) {
-            .container {
-                padding: 28px 18px;
-            }
+    .again-button {
+      display: none;
+      margin-top: 24px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 999px;
+      background: #6e4e91;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
 
-            h1 {
-                font-size: 30px;
-            }
+    .again-button:hover {
+      background: #573c76;
+      transform: translateY(-2px);
+    }
 
-            .menu-result {
-                font-size: 26px;
-            }
-        }
-    </style>
+    .fade {
+      animation: fadeIn 0.5s ease;
+    }
+
+    footer {
+      margin-top: 28px;
+      color: #91889d;
+      font-size: 14px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .fortune-buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .fortune-card {
+        padding: 24px 16px;
+      }
+
+      .result-box {
+        min-height: 230px;
+        padding: 30px 20px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-    <main class="container">
+  <main class="container">
+    <h1 class="title">🔮 오늘의 운세</h1>
+    <p class="subtitle">
+      궁금한 운세를 하나 선택해 보세요.<br />
+      오늘 하루를 위한 메시지가 무작위로 나타납니다.
+    </p>
 
-        <section id="categoryScreen">
-            <h1>오늘 뭐 먹지?</h1>
+    <section class="fortune-buttons">
+      <button class="fortune-card" onclick="showFortune('overall')">
+        <span class="icon">🌟</span>
+        <span class="card-title">총운</span>
+        <span class="card-description">오늘 하루의 전체적인 흐름</span>
+      </button>
 
-            <p class="description">
-                먹고 싶은 음식 종류를 선택하면<br>
-                메뉴를 하나 추천해 드립니다.
-            </p>
+      <button class="fortune-card" onclick="showFortune('money')">
+        <span class="icon">💰</span>
+        <span class="card-title">재물운</span>
+        <span class="card-description">수입, 지출, 투자와 금전 흐름</span>
+      </button>
 
-            <div class="category-list">
-                <button
-                    class="category-button"
-                    onclick="selectCategory('한식')"
-                >
-                    한식
-                </button>
+      <button class="fortune-card" onclick="showFortune('health')">
+        <span class="icon">🍀</span>
+        <span class="card-title">건강운</span>
+        <span class="card-description">오늘의 컨디션과 건강 관리</span>
+      </button>
+    </section>
 
-                <button
-                    class="category-button"
-                    onclick="selectCategory('중식')"
-                >
-                    중식
-                </button>
+    <section class="result-box">
+      <div id="resultContent">
+        <p class="guide">
+          위의 세 가지 운세 중 하나를 눌러<br />
+          오늘의 운세를 확인하세요.
+        </p>
+      </div>
 
-                <button
-                    class="category-button"
-                    onclick="selectCategory('일식')"
-                >
-                    일식
-                </button>
+      <button id="againButton" class="again-button" onclick="showAgain()">
+        같은 운세 다시 보기
+      </button>
+    </section>
 
-                <button
-                    class="category-button"
-                    onclick="selectCategory('양식')"
-                >
-                    양식
-                </button>
+    <footer>오늘의 운세는 재미로 가볍게 즐겨 주세요.</footer>
+  </main>
 
-                <button
-                    class="category-button"
-                    onclick="selectCategory('분식')"
-                >
-                    분식
-                </button>
-            </div>
-        </section>
+  <script>
+    const fortunes = {
+      overall: [
+        "오늘은 작은 선택이 좋은 결과로 이어질 수 있는 날입니다. 망설이기보다 한 걸음 먼저 움직여 보세요.",
+        "평소보다 집중력이 좋아지는 날입니다. 미뤄 두었던 일을 시작하면 예상보다 빠르게 마칠 수 있습니다.",
+        "뜻밖의 연락이나 반가운 소식이 찾아올 수 있습니다. 주변 사람들의 이야기에 귀를 기울여 보세요.",
+        "서두르기보다 차분하게 상황을 살피는 것이 좋습니다. 천천히 움직일수록 실수를 줄일 수 있습니다.",
+        "새로운 아이디어가 떠오르기 쉬운 날입니다. 생각난 내용은 바로 메모해 두는 것이 좋습니다.",
+        "오늘은 자신감을 가지고 행동할수록 좋은 흐름을 만들 수 있습니다. 스스로를 믿어 보세요.",
+        "예상하지 못한 변수가 생길 수 있지만 침착하게 대응하면 오히려 좋은 기회가 될 수 있습니다.",
+        "주변 사람에게 먼저 따뜻한 말을 건네 보세요. 좋은 분위기가 다시 나에게 돌아올 수 있습니다.",
+        "하루의 계획을 간단하게 정리하면 만족스러운 결과를 얻을 수 있습니다. 우선순위를 정해 보세요.",
+        "지금까지 노력한 일이 조금씩 결실을 보이기 시작합니다. 끝까지 꾸준한 태도를 유지하세요.",
+        "오늘은 평소와 다른 길이나 방법을 선택해 보는 것도 좋습니다. 새로운 발견이 기다리고 있습니다.",
+        "작은 실수에 너무 신경 쓰지 마세요. 전체적인 흐름은 나쁘지 않으며 충분히 다시 바로잡을 수 있습니다.",
+        "기분 좋은 우연이 생길 수 있는 날입니다. 긍정적인 마음으로 하루를 시작해 보세요.",
+        "혼자 해결하려 하지 말고 필요할 때 도움을 요청하세요. 협력 속에서 좋은 답을 찾을 수 있습니다.",
+        "오늘은 정리와 마무리에 좋은 날입니다. 주변을 정돈하면 마음도 한결 가벼워질 수 있습니다."
+      ],
 
-        <section
-            id="resultScreen"
-            class="result-box"
-        >
-            <h1>오늘의 추천 메뉴</h1>
+      money: [
+        "오늘은 충동구매를 줄이는 것이 좋습니다. 구매 전 한 번 더 생각하면 만족스러운 소비가 가능합니다.",
+        "작은 절약이 큰 차이를 만드는 날입니다. 필요하지 않은 지출을 하나만 줄여 보세요.",
+        "예상하지 못한 할인이나 혜택을 발견할 수 있습니다. 결제 전에 조건을 꼼꼼히 확인하세요.",
+        "금전적으로 무리한 선택보다는 안정적인 판단이 유리한 날입니다. 급한 투자는 피하는 것이 좋습니다.",
+        "잊고 있던 돈이나 포인트, 환급받을 금액이 있는지 확인해 보면 좋은 결과가 있을 수 있습니다.",
+        "오늘은 돈을 쓰는 것보다 관리하는 데 집중해 보세요. 지출 내역을 정리하면 도움이 됩니다.",
+        "주변 사람의 투자 이야기만 믿고 결정하지 마세요. 충분한 확인과 자신의 판단이 필요합니다.",
+        "소소한 수입이나 예상 밖의 이득이 생길 수 있습니다. 다만 바로 모두 사용하지 않는 것이 좋습니다.",
+        "필요한 물건과 원하는 물건을 구분하면 재물운을 더욱 안정적으로 유지할 수 있습니다.",
+        "오늘은 장기적인 계획을 세우기에 좋은 날입니다. 저축 목표를 구체적으로 정해 보세요.",
+        "금전 거래나 빌려주는 일은 신중해야 합니다. 약속과 조건을 분명하게 정리하세요.",
+        "작은 소비라도 반복되면 큰 금액이 될 수 있습니다. 자동결제 내역을 한 번 확인해 보세요.",
+        "오늘의 재물운은 무난한 편입니다. 욕심을 내기보다 현재 가진 것을 지키는 데 집중하세요.",
+        "가격만 보지 말고 품질과 활용도를 함께 생각하면 후회 없는 소비를 할 수 있습니다.",
+        "계획에 없던 지출이 생길 수 있으니 약간의 여유 자금을 남겨 두는 것이 좋습니다."
+      ],
 
-            <p
-                id="selectedCategory"
-                class="selected-category"
-            ></p>
+      health: [
+        "오늘은 몸이 보내는 작은 신호에 귀를 기울여야 합니다. 피곤하다면 잠시 쉬어 가세요.",
+        "가벼운 스트레칭만으로도 몸과 마음이 한결 편안해질 수 있습니다. 틈틈이 몸을 움직여 보세요.",
+        "수분이 부족해지기 쉬운 날입니다. 커피나 음료보다 물을 조금 더 자주 마셔 보세요.",
+        "오랫동안 같은 자세로 있지 않는 것이 좋습니다. 한 시간마다 자리에서 일어나 움직여 주세요.",
+        "오늘은 충분한 수면이 가장 좋은 건강 관리입니다. 평소보다 조금 일찍 잠자리에 들어 보세요.",
+        "과식이나 야식은 피하는 것이 좋습니다. 속이 편안한 음식을 적당히 먹어 보세요.",
+        "몸의 컨디션은 무난하지만 피로가 쌓일 수 있습니다. 일정 사이에 짧은 휴식을 넣어 주세요.",
+        "눈의 피로가 생기기 쉬운 날입니다. 화면을 오래 본다면 잠시 먼 곳을 바라보세요.",
+        "가벼운 산책이 기분 전환에 큰 도움이 될 수 있습니다. 햇빛을 받으며 천천히 걸어 보세요.",
+        "무리한 운동보다 자신의 컨디션에 맞는 활동이 좋습니다. 몸을 과하게 몰아붙이지 마세요.",
+        "오늘은 규칙적인 식사가 중요합니다. 끼니를 거르지 말고 균형 있게 챙겨 드세요.",
+        "스트레스가 몸의 긴장으로 이어질 수 있습니다. 깊게 숨을 쉬며 마음을 천천히 가라앉혀 보세요.",
+        "평소보다 몸이 가볍게 느껴질 수 있습니다. 좋은 컨디션을 유지하도록 생활 리듬을 지켜 주세요.",
+        "목과 어깨가 뻐근해지기 쉬운 날입니다. 간단한 목 돌리기와 어깨 스트레칭을 해 보세요.",
+        "건강에 대한 작은 습관을 시작하기 좋은 날입니다. 오늘부터 실천할 수 있는 목표 하나를 정해 보세요."
+      ]
+    };
 
-            <div
-                id="menuResult"
-                class="menu-result"
-            >
-                메뉴를 추천 중입니다.
-            </div>
+    const categoryNames = {
+      overall: "🌟 오늘의 총운",
+      money: "💰 오늘의 재물운",
+      health: "🍀 오늘의 건강운"
+    };
 
-            <button
-                class="recommend-button"
-                onclick="recommendMenu()"
-            >
-                다시 추천받기
-            </button>
+    let selectedCategory = "";
+    let previousIndexes = {
+      overall: -1,
+      money: -1,
+      health: -1
+    };
 
-            <button
-                class="back-button"
-                onclick="goBack()"
-            >
-                다른 종류 선택하기
-            </button>
-        </section>
+    function showFortune(category) {
+      selectedCategory = category;
 
-        <div class="footer">
-            오늘의 메뉴를 랜덤으로 추천합니다.
-        </div>
-    </main>
+      const list = fortunes[category];
+      let randomIndex;
 
-    <script>
-        const menus = {
-            한식: [
-                "김치찌개",
-                "된장찌개",
-                "제육볶음",
-                "비빔밥",
-                "불고기",
-                "삼겹살",
-                "닭볶음탕",
-                "순두부찌개",
-                "갈비탕",
-                "김치볶음밥"
-            ],
+      do {
+        randomIndex = Math.floor(Math.random() * list.length);
+      } while (randomIndex === previousIndexes[category] && list.length > 1);
 
-            중식: [
-                "짜장면",
-                "짬뽕",
-                "탕수육",
-                "마파두부",
-                "볶음밥",
-                "유린기",
-                "양장피",
-                "깐풍기",
-                "고추잡채",
-                "마라탕"
-            ],
+      previousIndexes[category] = randomIndex;
 
-            일식: [
-                "초밥",
-                "돈가스",
-                "라멘",
-                "우동",
-                "소바",
-                "규동",
-                "가츠동",
-                "오므라이스",
-                "카레라이스",
-                "회덮밥"
-            ],
+      const resultContent = document.getElementById("resultContent");
+      const againButton = document.getElementById("againButton");
 
-            양식: [
-                "파스타",
-                "피자",
-                "스테이크",
-                "햄버거",
-                "리조또",
-                "샌드위치",
-                "감바스",
-                "라자냐",
-                "치킨 스테이크",
-                "크림수프"
-            ],
+      resultContent.classList.remove("fade");
+      void resultContent.offsetWidth;
 
-            분식: [
-                "떡볶이",
-                "순대",
-                "김밥",
-                "라면",
-                "튀김",
-                "쫄면",
-                "라볶이",
-                "어묵",
-                "참치김밥",
-                "치즈떡볶이"
-            ]
-        };
+      resultContent.innerHTML = `
+        <p class="result-category">${categoryNames[category]}</p>
+        <p class="result-text">${list[randomIndex]}</p>
+      `;
 
-        let currentCategory = "";
-        let previousMenu = "";
+      resultContent.classList.add("fade");
+      againButton.style.display = "inline-block";
+    }
 
-        function selectCategory(category) {
-            currentCategory = category;
-            previousMenu = "";
-
-            document
-                .getElementById("categoryScreen")
-                .style.display = "none";
-
-            document
-                .getElementById("resultScreen")
-                .style.display = "block";
-
-            document
-                .getElementById("selectedCategory")
-                .textContent =
-                    `${category} 중에서 추천할게요.`;
-
-            recommendMenu();
-        }
-
-        function recommendMenu() {
-            const categoryMenus =
-                menus[currentCategory];
-
-            let randomMenu;
-
-            do {
-                const randomIndex = Math.floor(
-                    Math.random() *
-                    categoryMenus.length
-                );
-
-                randomMenu =
-                    categoryMenus[randomIndex];
-            } while (
-                randomMenu === previousMenu &&
-                categoryMenus.length > 1
-            );
-
-            previousMenu = randomMenu;
-
-            document
-                .getElementById("menuResult")
-                .textContent = randomMenu;
-        }
-
-        function goBack() {
-            currentCategory = "";
-            previousMenu = "";
-
-            document
-                .getElementById("resultScreen")
-                .style.display = "none";
-
-            document
-                .getElementById("categoryScreen")
-                .style.display = "block";
-        }
-    </script>
+    function showAgain() {
+      if (selectedCategory) {
+        showFortune(selectedCategory);
+      }
+    }
+  </script>
 </body>
 </html>
